@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock-Paper-Scissors Game</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+        .game-container {
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 100%;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .choices {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+        }
+        .choice {
+            background-color: #34495e;
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .choice:hover {
+            background-color: #2c3e50;
+            transform: scale(1.1);
+        }
+        .choice.selected {
+            background-color: #e74c3c;
+            animation: pulse 0.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .result {
+            font-size: 1.5em;
+            margin: 20px 0;
+            min-height: 50px;
+        }
+        .score {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.2em;
+        }
+        .score div {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            width: 80px;
+        }
+        button.reset {
+            background-color: #f39c12;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button.reset:hover {
+            background-color: #e67e22;
+        }
+        .computer-choice {
+            font-size: 1.2em;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Rock-Paper-Scissors</h1>
+        <div class="choices">
+            <button class="choice" id="rock">🪨</button>
+            <button class="choice" id="paper">📄</button>
+            <button class="choice" id="scissors">✂️</button>
+        </div>
+        <div class="result" id="result">Make your choice!</div>
+        <div class="computer-choice" id="computer-choice"></div>
+        <div class="score">
+            <div>Wins: <span id="wins">0</span></div>
+            <div>Losses: <span id="losses">0</span></div>
+            <div>Ties: <span id="ties">0</span></div>
+        </div>
+        <button class="reset" onclick="resetGame()">Reset Game</button>
+    </div>
+
+    <script>
+        const choices = ['rock', 'paper', 'scissors'];
+        const choiceButtons = document.querySelectorAll('.choice');
+        const resultDisplay = document.getElementById('result');
+        const computerChoiceDisplay = document.getElementById('computer-choice');
+        const winsDisplay = document.getElementById('wins');
+        const lossesDisplay = document.getElementById('losses');
+        const tiesDisplay = document.getElementById('ties');
+
+        let wins = 0;
+        let losses = 0;
+        let ties = 0;
+
+        choiceButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const playerChoice = button.id;
+                playGame(playerChoice);
+            });
+        });
+
+        function playGame(playerChoice) {
+            // Highlight player's choice
+            choiceButtons.forEach(btn => btn.classList.remove('selected'));
+            document.getElementById(playerChoice).classList.add('selected');
+
+            // Computer's random choice
+            const computerChoice = choices[Math.floor(Math.random() * choices.length)];
+            computerChoiceDisplay.textContent = `Computer chose: ${getEmoji(computerChoice)}`;
+
+            // Determine winner
+            let result = '';
+            if (playerChoice === computerChoice) {
+                result = "It's a tie!";
+                ties++;
+                tiesDisplay.textContent = ties;
+            } else if (
+                (playerChoice === 'rock' && computerChoice === 'scissors') ||
+                (playerChoice === 'paper' && computerChoice === 'rock') ||
+                (playerChoice === 'scissors' && computerChoice === 'paper')
+            ) {
+                result = 'You win!';
+                wins++;
+                winsDisplay.textContent = wins;
+            } else {
+                result = 'You lose!';
+                losses++;
+                lossesDisplay.textContent = losses;
+            }
+
+            resultDisplay.textContent = result;
+
+            // Remove highlight after a delay
+            setTimeout(() => {
+                choiceButtons.forEach(btn => btn.classList.remove('selected'));
+            }, 1000);
+        }
+
+        function getEmoji(choice) {
+            switch (choice) {
+                case 'rock': return '🪨';
+                case 'paper': return '📄';
+                case 'scissors': return '✂️';
+            }
+        }
+
+        function resetGame() {
+            wins = 0;
+            losses = 0;
+            ties = 0;
+            winsDisplay.textContent = wins;
+            lossesDisplay.textContent = losses;
+            tiesDisplay.textContent = ties;
+            resultDisplay.textContent = 'Make your choice!';
+            computerChoiceDisplay.textContent = '';
+            choiceButtons.forEach(btn => btn.classList.remove('selected'));
+        }
+    </script>
+</body>
+</html>

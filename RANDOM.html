@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Quote Generator</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #333;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 1s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            color: #2c3e50;
+        }
+        .quote {
+            font-size: 1.5em;
+            font-style: italic;
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #ecf0f1;
+            border-radius: 10px;
+            border-left: 5px solid #3498db;
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .author {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #7f8c8d;
+        }
+        .category {
+            font-size: 0.9em;
+            color: #95a5a6;
+            margin-bottom: 20px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        .generate-btn {
+            background-color: #e74c3c;
+        }
+        .generate-btn:hover {
+            background-color: #c0392b;
+        }
+        .share-btn {
+            background-color: #27ae60;
+        }
+        .share-btn:hover {
+            background-color: #229954;
+        }
+        .add-quote-form {
+            margin-top: 30px;
+            display: none;
+        }
+        .add-quote-form input, .add-quote-form select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+        .add-quote-form button {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .toggle-form-btn {
+            margin-top: 20px;
+        }
+        .social-share {
+            margin-top: 20px;
+        }
+        .social-share a {
+            margin: 0 10px;
+            text-decoration: none;
+            font-size: 1.5em;
+            color: #3498db;
+            transition: color 0.3s;
+        }
+        .social-share a:hover {
+            color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Random Quote Generator</h1>
+        <div class="quote" id="quote">"The only way to do great work is to love what you do."</div>
+        <div class="author" id="author">- Steve Jobs</div>
+        <div class="category" id="category">Category: Motivation</div>
+        <button class="generate-btn" onclick="generateQuote()">Generate Quote</button>
+        <select id="category-select" onchange="filterByCategory()">
+            <option value="all">All Categories</option>
+            <option value="motivation">Motivation</option>
+            <option value="wisdom">Wisdom</option>
+            <option value="humor">Humor</option>
+            <option value="love">Love</option>
+        </select>
+        <div class="social-share">
+            <button class="share-btn" onclick="copyToClipboard()">Copy Quote</button>
+            <a href="#" onclick="shareOnTwitter()">🐦 Twitter</a>
+            <a href="#" onclick="shareOnFacebook()">📘 Facebook</a>
+        </div>
+        <button class="toggle-form-btn" onclick="toggleAddForm()">Add Your Own Quote</button>
+        <div class="add-quote-form" id="add-form">
+            <input type="text" id="new-quote" placeholder="Enter quote" required>
+            <input type="text" id="new-author" placeholder="Enter author" required>
+            <select id="new-category">
+                <option value="motivation">Motivation</option>
+                <option value="wisdom">Wisdom</option>
+                <option value="humor">Humor</option>
+                <option value="love">Love</option>
+            </select>
+            <button onclick="addQuote()">Add Quote</button>
+        </div>
+    </div>
+
+    <script>
+        const quotes = [
+            { text: "The only way to do great work is to love what you do.", author: "Steve Jobs", category: "motivation" },
+            { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt", category: "motivation" },
+            { text: "The best way to predict the future is to create it.", author: "Peter Drucker", category: "wisdom" },
+            { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein", category: "wisdom" },
+            { text: "Why don't scientists trust atoms? Because they make up everything!", author: "Anonymous", category: "humor" },
+            { text: "I told my wife she was drawing her eyebrows too high. She looked surprised.", author: "Anonymous", category: "humor" },
+            { text: "Love is not about how many days, months, or years you have been together. Love is about how much you love each other every single day.", author: "Anonymous", category: "love" },
+            { text: "The greatest happiness of life is the conviction that we are loved; loved for ourselves, or rather, loved in spite of ourselves.", author: "Victor Hugo", category: "love" },
+            { text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky", category: "motivation" },
+            { text: "The only limit to our realization of tomorrow will be our doubts of today.", author: "Franklin D. Roosevelt", category: "wisdom" }
+        ];
+
+        let filteredQuotes = [...quotes];
+        let currentQuoteIndex = 0;
+
+        function generateQuote() {
+            if (filteredQuotes.length === 0) {
+                document.getElementById('quote').textContent = "No quotes available for this category.";
+                document.getElementById('author').textContent = "";
+                document.getElementById('category').textContent = "";
+                return;
+            }
+            const randomIndex = Math.floor(Math.random() * filteredQuotes.length);
+            currentQuoteIndex = randomIndex;
+            const quote = filteredQuotes[randomIndex];
+            document.getElementById('quote').textContent = `"${quote.text}"`;
+            document.getElementById('author').textContent = `- ${quote.author}`;
+            document.getElementById('category').textContent = `Category: ${quote.category.charAt(0).toUpperCase() + quote.category.slice(1)}`;
+        }
+
+        function filterByCategory() {
+            const selectedCategory = document.getElementById('category-select').value;
+            if (selectedCategory === 'all') {
+                filteredQuotes = [...quotes];
+            } else {
+                filteredQuotes = quotes.filter(quote => quote.category === selectedCategory);
+            }
+            generateQuote();
+        }
+
+        function copyToClipboard() {
+            const quoteText = document.getElementById('quote').textContent + " " + document.getElementById('author').textContent;
+            navigator.clipboard.writeText(quoteText).then(() => {
+                alert('Quote copied to clipboard!');
+            });
+        }
+
+        function shareOnTwitter() {
+            const quoteText = encodeURIComponent(document.getElementById('quote').textContent + " " + document.getElementById('author').textContent);
+            window.open(`https://twitter.com/intent/tweet?text=${quoteText}`, '_blank');
+        }
+
+        function shareOnFacebook() {
+            const quoteText = encodeURIComponent(document.getElementById('quote').textContent + " " + document.getElementById('author').textContent);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${window.location.href}&quote=${quoteText}`, '_blank');
+        }
+
+        function toggleAddForm() {
+            const form = document.getElementById('add-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function addQuote() {
+            const newQuoteText = document.getElementById('new-quote').value.trim();
+            const newAuthor = document.getElementById('new-author').value.trim();
+            const newCategory = document.getElementById('new-category').value;
+
+            if (newQuoteText && newAuthor) {
+                quotes.push({ text: newQuoteText, author: newAuthor, category: newCategory });
+                filteredQuotes = [...quotes];
+                document.getElementById('new-quote').value = '';
+                document.getElementById('new-author').value = '';
+                alert('Quote added successfully!');
+                toggleAddForm();
+            } else {
+                alert('Please fill in both quote and author.');
+            }
+        }
+
+        // Initialize with a random quote
+        generateQuote();
+    </script>
+</body>
+</html>

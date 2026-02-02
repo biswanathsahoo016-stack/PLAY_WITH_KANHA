@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Drawing App</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+        .container {
+            background-color: rgba(0, 0, 0, 0.8);
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        canvas {
+            border: 2px solid #fff;
+            border-radius: 10px;
+            background-color: #fff;
+            cursor: crosshair;
+            display: block;
+            margin: 0 auto 20px;
+        }
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .color-palette {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .color-btn {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .color-btn:hover {
+            transform: scale(1.1);
+        }
+        .color-btn.selected {
+            border-color: #ffd700;
+        }
+        input[type="color"] {
+            width: 50px;
+            height: 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        input[type="range"] {
+            width: 100px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+        .clear-btn {
+            background-color: #e74c3c;
+        }
+        .clear-btn:hover {
+            background-color: #c0392b;
+        }
+        .save-btn {
+            background-color: #27ae60;
+        }
+        .save-btn:hover {
+            background-color: #229954;
+        }
+        .eraser-btn {
+            background-color: #f39c12;
+        }
+        .eraser-btn:hover {
+            background-color: #e67e22;
+        }
+        .eraser-btn.active {
+            background-color: #d35400;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple Drawing App</h1>
+        <canvas id="drawing-canvas" width="600" height="400"></canvas>
+        <div class="controls">
+            <div class="color-palette">
+                <div class="color-btn" style="background-color: #000;" onclick="selectColor('#000')"></div>
+                <div class="color-btn" style="background-color: #f00;" onclick="selectColor('#f00')"></div>
+                <div class="color-btn" style="background-color: #0f0;" onclick="selectColor('#0f0')"></div>
+                <div class="color-btn" style="background-color: #00f;" onclick="selectColor('#00f')"></div>
+                <div class="color-btn" style="background-color: #ff0;" onclick="selectColor('#ff0')"></div>
+                <div class="color-btn" style="background-color: #f0f;" onclick="selectColor('#f0f')"></div>
+                <div class="color-btn" style="background-color: #0ff;" onclick="selectColor('#0ff')"></div>
+                <input type="color" id="custom-color" onchange="selectColor(this.value)">
+            </div>
+            <div class="brush-size">
+                <label for="brush-size">Size:</label>
+                <input type="range" id="brush-size" min="1" max="50" value="5" onchange="changeBrushSize(this.value)">
+                <span id="size-value">5</span>
+            </div>
+            <button class="eraser-btn" id="eraser-btn" onclick="toggleEraser()">Eraser</button>
+            <button class="clear-btn" onclick="clearCanvas()">Clear</button>
+            <button class="save-btn" onclick="saveDrawing()">Save</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const colorBtns = document.querySelectorAll('.color-btn');
+        const eraserBtn = document.getElementById('eraser-btn');
+        const sizeValue = document.getElementById('size-value');
+
+        let isDrawing = false;
+        let currentColor = '#000';
+        let brushSize = 5;
+        let isEraser = false;
+
+        // Set initial canvas background
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Event listeners for drawing
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+        canvas.addEventListener('mouseout', stopDrawing);
+
+        // Touch support for mobile
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            startDrawing({ clientX: touch.clientX - rect.left, clientY: touch.clientY - rect.top });
+        });
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            draw({ clientX: touch.clientX - rect.left, clientY: touch.clientY - rect.top });
+        });
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function startDrawing(e) {
+            isDrawing = true;
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - canvas.offsetLeft, e.clientY - canvas.offsetTop);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            ctx.lineWidth = brushSize;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = isEraser ? '#fff' : currentColor;
+            ctx.lineTo(e.clientX - canvas.offsetLeft, e.clientY - canvas.offsetTop);
+            ctx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function selectColor(color) {
+            currentColor = color;
+            isEraser = false;
+            eraserBtn.classList.remove('active');
+            colorBtns.forEach(btn => btn.classList.remove('selected'));
+            if (color !== document.getElementById('custom-color').value) {
+                const selectedBtn = Array.from(colorBtns).find(btn => btn.style.backgroundColor === color);
+                if (selectedBtn) selectedBtn.classList.add('selected');
+            }
+        }
+
+        function changeBrushSize(size) {
+            brushSize = size;
+            sizeValue.textContent = size;
+        }
+
+        function toggleEraser() {
+            isEraser = !isEraser;
+            eraserBtn.classList.toggle('active');
+        }
+
+        function clearCanvas() {
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function saveDrawing() {
+            const link = document.createElement('a');
+            link.download = 'my-drawing.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // Initialize
+        selectColor('#000');
+    </script>
+</body>
+</html>
