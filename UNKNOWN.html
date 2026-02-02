@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Clock</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+        .clock-container {
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+            width: 100%;
+        }
+        .time {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        .date {
+            font-size: 1.5em;
+            margin: 10px 0;
+            opacity: 0.8;
+        }
+        .format-toggle {
+            margin-top: 20px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .am-pm {
+            font-size: 1.2em;
+            margin-left: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="clock-container">
+        <div class="time" id="time">00:00:00</div>
+        <div class="date" id="date">Monday, January 1, 2023</div>
+        <div class="format-toggle">
+            <button id="toggle-format">Switch to 12-Hour</button>
+        </div>
+    </div>
+
+    <script>
+        const timeElement = document.getElementById('time');
+        const dateElement = document.getElementById('date');
+        const toggleButton = document.getElementById('toggle-format');
+        
+        let is24Hour = true;
+
+        function updateClock() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            let seconds = now.getSeconds();
+            let amPm = '';
+
+            if (!is24Hour) {
+                amPm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; // 12 instead of 0
+            }
+
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+
+            timeElement.textContent = `${hours}:${minutes}:${seconds}`;
+            if (!is24Hour) {
+                timeElement.innerHTML += `<span class="am-pm">${amPm}</span>`;
+            }
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const day = days[now.getDay()];
+            const month = months[now.getMonth()];
+            const date = now.getDate();
+            const year = now.getFullYear();
+
+            dateElement.textContent = `${day}, ${month} ${date}, ${year}`;
+        }
+
+        function toggleFormat() {
+            is24Hour = !is24Hour;
+            toggleButton.textContent = is24Hour ? 'Switch to 12-Hour' : 'Switch to 24-Hour';
+            updateClock();
+        }
+
+        toggleButton.addEventListener('click', toggleFormat);
+
+        // Update the clock every second
+        setInterval(updateClock, 1000);
+
+        // Initial call to set the time immediately
+        updateClock();
+    </script>
+</body>
+</html>
